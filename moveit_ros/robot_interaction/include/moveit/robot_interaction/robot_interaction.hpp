@@ -146,6 +146,16 @@ public:
     return robot_model_;
   }
 
+  void setFramePrefix(const std::string& prefix)
+  {
+    frame_prefix_ = prefix;
+  }
+
+  const std::string& getFramePrefix() const
+  {
+    return frame_prefix_;
+  }
+
   // Get the kinematic options map.
   // Use this to set kinematic options (defaults or per-group).
   KinematicOptionsMapPtr getKinematicOptionsMap()
@@ -232,6 +242,7 @@ private:
   std::vector<std::string> int_marker_names_;
 
   std::string topic_;
+  std::string frame_prefix_;
   rclcpp::Node::SharedPtr node_;
   rclcpp::Logger logger_;
 

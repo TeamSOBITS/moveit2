@@ -1170,6 +1170,26 @@ void MotionPlanningDisplay::onRobotModelLoaded()
 
   robot_interaction_ = std::make_shared<robot_interaction::RobotInteraction>(
       getRobotModel(), node_, rclcpp::names::append(getMoveGroupNS(), "rviz_moveit_motion_planning_display"));
+
+  // Apply TF frame prefix so interactive markers use prefixed frame IDs
+  std::string frame_prefix;
+  if (node_->has_parameter("robot_description_planning.frame_prefix"))
+  {
+    node_->get_parameter("robot_description_planning.frame_prefix", frame_prefix);
+  }
+  else
+  {
+    try
+    {
+      node_->declare_parameter<std::string>("robot_description_planning.frame_prefix", "");
+      node_->get_parameter("robot_description_planning.frame_prefix", frame_prefix);
+    }
+    catch (const rclcpp::exceptions::ParameterAlreadyDeclaredException&)
+    {
+    }
+  }
+  robot_interaction_->setFramePrefix(frame_prefix);
+
   robot_interaction::KinematicOptions o;
   o.state_validity_callback_ = [this](moveit::core::RobotState* robot_state,
                                       const moveit::core::JointModelGroup* joint_group,

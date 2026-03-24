@@ -500,7 +500,7 @@ void RobotInteraction::addInteractiveMarkers(const InteractionHandlerPtr& handle
     {
       geometry_msgs::msg::PoseStamped pose;
       geometry_msgs::msg::Pose control_to_eef_tf;
-      pose.header.frame_id = robot_model_->getModelFrame();
+      pose.header.frame_id = frame_prefix_ + robot_model_->getModelFrame();
       pose.header.stamp = node_->now();
       computeMarkerPose(handler, active_eef_[i], *s, pose.pose, control_to_eef_tf);
 
@@ -542,7 +542,7 @@ void RobotInteraction::addInteractiveMarkers(const InteractionHandlerPtr& handle
     for (std::size_t i = 0; i < active_vj_.size(); ++i)
     {
       geometry_msgs::msg::PoseStamped pose;
-      pose.header.frame_id = robot_model_->getModelFrame();
+      pose.header.frame_id = frame_prefix_ + robot_model_->getModelFrame();
       pose.header.stamp = node_->now();
       pose.pose = tf2::toMsg(s->getGlobalLinkTransform(active_vj_[i].connecting_link));
       std::string marker_name = getMarkerName(handler, active_vj_[i]);
@@ -684,7 +684,7 @@ void RobotInteraction::updateInteractiveMarkers(const InteractionHandlerPtr& han
   }
 
   std_msgs::msg::Header header;
-  header.frame_id = root_link;  // marker poses are give w.r.t. root frame
+  header.frame_id = frame_prefix_ + root_link;  // marker poses are give w.r.t. root frame
   for (std::map<std::string, geometry_msgs::msg::Pose>::const_iterator it = pose_updates.begin();
        it != pose_updates.end(); ++it)
     int_marker_server_->setPose(it->first, it->second, header);
